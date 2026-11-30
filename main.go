@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version = "1.12.0"
+	version = "1.12.1"
 	uiPort  = 18889
 )
 
@@ -107,7 +107,7 @@ func fatal(format string, a ...any) {
 	msg := fmt.Sprintf(format, a...)
 	fmt.Printf("\n出错了：%s\n", msg)
 	restoreSystemProxy()
-	alert("视频号下载器出错了：\n" + msg)
+	alert("短视频下载助手出错了：\n" + msg)
 	os.Exit(1)
 }
 
@@ -124,7 +124,7 @@ func main() {
 		return
 	}
 	setupConsole()
-	fmt.Printf("视频号下载器 v%s\n\n", version)
+	fmt.Printf("短视频下载助手 v%s\n\n", version)
 
 	uiURL := fmt.Sprintf("http://127.0.0.1:%d/", uiPort)
 	uiLn, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", uiPort))

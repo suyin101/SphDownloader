@@ -146,3 +146,8 @@ auto mode 下 Claude 不能自己启动软件（会改系统代理/装证书）�
   bundled(p) 改为按 p.Name 的相对路径找（以前取文件名）；NewTranscriber 启动时先快速再精准从安装包后台装（M 系列 Mac 两个一共约 2.4 秒，含 sha256 校验）。
   ASRState 加 local（正在从安装包装，界面显示“正在安装…不用联网”）和 doing（正在装哪个模式）。release.sh 的 addqwen 从 asr-build/cmp/ 拷文件。
   测试 TestASRBundleAccurate；2026-11-30 用 dist/mac-full 真组件断网装好 + 精准模式 19 秒视频 4.7 秒转完、文字正确。Windows 完整包没实测。
+
+## v1.12.1（2026-11-30 已发版）改名「短视频下载助手」
+- 用户定的新名字。只改显示名（窗口标题、Mac .app 名/菜单、Windows 文件夹和 exe 名、弹窗、ui.html、使用说明、README）。
+- 内部标识都不改：数据目录 SphDownloader、CFBundleIdentifier com.suyin.sphdownloader、GitHub 仓库、发布文件名 SphDownloader-*.zip（updater 认固定文件名）。
+- 老用户自动更新后：Mac 新 .app 放回旧路径（还叫 视频号下载器.app，完全磁盘访问权限不丢），Windows 换原 exe；窗口里显示新名字。

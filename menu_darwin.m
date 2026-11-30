@@ -12,9 +12,9 @@ void sphdlSetupMenu(void) {
 
 	NSMenuItem *appItem = [[NSMenuItem alloc] init];
 	NSMenu *appMenu = [[NSMenu alloc] init];
-	[appMenu addItem:item(@"隐藏视频号下载器", @selector(hide:), @"h")];
+	[appMenu addItem:item(@"隐藏短视频下载助手", @selector(hide:), @"h")];
 	[appMenu addItem:[NSMenuItem separatorItem]];
-	[appMenu addItem:item(@"退出视频号下载器", @selector(terminate:), @"q")];
+	[appMenu addItem:item(@"退出短视频下载助手", @selector(terminate:), @"q")];
 	[appItem setSubmenu:appMenu];
 	[bar addItem:appItem];
 

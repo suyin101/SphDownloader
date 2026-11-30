@@ -14,11 +14,11 @@ import (
 func TestUpdateFlow(t *testing.T) {
 	dir := t.TempDir()
 	// 做一个“新版本”的 .app 打成 zip
-	newApp := filepath.Join(dir, "src", "视频号下载器.app", "Contents", "MacOS")
+	newApp := filepath.Join(dir, "src", "短视频下载助手.app", "Contents", "MacOS")
 	os.MkdirAll(newApp, 0o755)
 	os.WriteFile(filepath.Join(newApp, "SphDownloader"), []byte("NEW"), 0o755)
 	zip := filepath.Join(dir, "SphDownloader-mac.zip")
-	if out, err := exec.Command("ditto", "-c", "-k", "--keepParent", filepath.Join(dir, "src", "视频号下载器.app"), zip).CombinedOutput(); err != nil {
+	if out, err := exec.Command("ditto", "-c", "-k", "--keepParent", filepath.Join(dir, "src", "短视频下载助手.app"), zip).CombinedOutput(); err != nil {
 		t.Fatal(err, string(out))
 	}
 	zipData, _ := os.ReadFile(zip)
@@ -37,7 +37,7 @@ func TestUpdateFlow(t *testing.T) {
 	defer func() { updateAPI = oldAPI }()
 
 	// “正在运行”的旧版本 .app
-	installed := filepath.Join(dir, "Applications", "视频号下载器.app")
+	installed := filepath.Join(dir, "Applications", "短视频下载助手.app")
 	os.MkdirAll(filepath.Join(installed, "Contents", "MacOS"), 0o755)
 	os.WriteFile(filepath.Join(installed, "Contents", "MacOS", "SphDownloader"), []byte("OLD"), 0o755)
 	appBundle = func() string { return installed }

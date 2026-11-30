@@ -191,7 +191,7 @@ const certHint = "第一次使用需要信任一个本机证书（只在你这�
 // alert 弹一个系统对话框（从“应用程序”双击打开时没有终端窗口）。
 func alert(msg string) {
 	esc := strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(msg)
-	exec.Command("osascript", "-e", `display dialog "`+esc+`" with title "视频号下载器" buttons {"好"} default button 1 with icon note`).Run()
+	exec.Command("osascript", "-e", `display dialog "`+esc+`" with title "短视频下载助手" buttons {"好"} default button 1 with icon note`).Run()
 }
 
 func proxyIsOurs() bool { return isOurs(readProxy()) }

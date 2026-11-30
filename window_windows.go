@@ -17,7 +17,7 @@ func runWindow(url string) {
 		AutoFocus: true,
 		DataPath:  filepath.Join(dataDir, "webview2"),
 		WindowOptions: webview2.WindowOptions{
-			Title: "视频号下载器", Width: 1080, Height: 760, Center: true, IconId: 1,
+			Title: "短视频下载助手", Width: 1080, Height: 760, Center: true, IconId: 1,
 		},
 	})
 	if w == nil { // 极少数电脑没有 WebView2，就用浏览器打开

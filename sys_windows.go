@@ -161,7 +161,7 @@ func openFolder(p string) { exec.Command("explorer", p).Start() }
 func setupConsole() {
 	k32 := windows.NewLazySystemDLL("kernel32.dll")
 	k32.NewProc("SetConsoleOutputCP").Call(65001)
-	k32.NewProc("SetConsoleTitleW").Call(uintptr(unsafe.Pointer(unsafePtr("视频号下载器 - 关掉这个窗口就会退出"))))
+	k32.NewProc("SetConsoleTitleW").Call(uintptr(unsafe.Pointer(unsafePtr("短视频下载助手 - 关掉这个窗口就会退出"))))
 	// 点窗口右上角 × 关闭时，先把系统代理还原
 	handler := syscall.NewCallback(func(ev uint32) uintptr {
 		restoreSystemProxy()
@@ -181,7 +181,7 @@ const certHint = "第一次使用需要安装一个本机证书（只在你这�
 // alert 弹一个 Windows 对话框（软件没有黑色控制台窗口）。
 func alert(msg string) {
 	user32 := windows.NewLazySystemDLL("user32.dll")
-	t, _ := windows.UTF16PtrFromString("视频号下载器")
+	t, _ := windows.UTF16PtrFromString("短视频下载助手")
 	m, _ := windows.UTF16PtrFromString(msg)
 	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(m)), uintptr(unsafe.Pointer(t)), 0x40|0x40000) // 信息图标 + 置顶
 }

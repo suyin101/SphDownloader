@@ -29,7 +29,7 @@ func runWindow(url string) {
 	}
 	defer w.Destroy()
 	C.sphdlSetupMenu()
-	w.SetTitle("视频号下载器")
+	w.SetTitle("短视频下载助手")
 	w.SetSize(1080, 760, webview.HintNone)
 	w.Navigate(url)
 	w.Run()

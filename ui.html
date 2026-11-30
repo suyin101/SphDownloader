@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>视频号下载器</title>
+<title>短视频下载助手</title>
 <style>
   :root {
     --bg:#f4f5f7; --panel:#fff; --text:#1d2129; --sub:#4e5969; --muted:#86909c; --line:#e5e6eb; --hover:#f2f3f5;
@@ -143,7 +143,7 @@
 <div class="app">
   <div class="top">
     <div class="logo">▶</div>
-    <h1>视频号下载器</h1>
+    <h1>短视频下载助手</h1>
     <span class="pill" id="pill"><i></i><span id="pillText">未连接视频号</span></span>
     <span class="grow"></span>
     <label class="toggle" title="开启后才能抓取微信视频号里的视频；关闭会还原网络设置、释放端口">
@@ -375,7 +375,7 @@ function renderLite(st) {
   var text = '', btn = '';
   if (l.status === 'waiting') text = '请<b>完全退出微信</b>：' + quit + '。退出后软件会自动修改，并重新打开微信。';
   else if (l.status === 'done') text = '已切回网页模式，微信正在重新打开。打开后从左侧<b>「视频号」</b>进入，点开的视频会马上出现在下面。';
-  else if (l.status === 'error') { text = '切换失败：' + esc(l.err) + (l.perm ? '。请在 系统设置 → 隐私与安全性 → 完全磁盘访问权限 里打开「视频号下载器」，再点一次。' : ''); btn = '再试一次'; }
+  else if (l.status === 'error') { text = '切换失败：' + esc(l.err) + (l.perm ? '。请在 系统设置 → 隐私与安全性 → 完全磁盘访问权限 里打开「短视频下载助手」，再点一次。' : ''); btn = '再试一次'; }
   else if (l.on || st.page === 'lite') { text = '微信的视频号现在用的是<b>自带播放器</b>模式：要从内存里找钥匙，慢，还容易把下一条当成正在看的。<b>切回网页模式</b>后，视频一点开就出现（需要重启一次微信，软件会帮你重新打开）。' + (mac ? '' : '不点也行：下次你退出微信时软件会自动切好。'); btn = '切回网页模式（推荐）'; }
   else if (mac && st.sniff && !st.online) { text = '打开视频号后这里一直没反应？可能是微信改用了自带播放器模式，可以切回网页模式（第一次会请你允许读取微信的数据）。'; btn = '切回网页模式'; }
   if (l.status === 'done' && st.online) text = '';

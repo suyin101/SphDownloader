@@ -1,9 +1,9 @@
 #!/bin/bash
-# 打包 Mac 版：dist/mac/视频号下载器.app（DEBUG=1 时额外保存页面脚本，排查用）
+# 打包 Mac 版：dist/mac/短视频下载助手.app（DEBUG=1 时额外保存页面脚本，排查用）
 set -e
 cd "$(dirname "$0")"
 VER=$(sed -n 's/^[[:space:]]*version = "\(.*\)"/\1/p' main.go)
-APP="dist/mac/视频号下载器.app"
+APP="dist/mac/短视频下载助手.app"
 rm -rf dist/mac && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 LDF="-s -w"
 [ "$DEBUG" = "1" ] && LDF="$LDF -X main.debugBuild=1"
@@ -16,8 +16,8 @@ cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>视频号下载器</string>
-<key>CFBundleDisplayName</key><string>视频号下载器</string>
+<key>CFBundleName</key><string>短视频下载助手</string>
+<key>CFBundleDisplayName</key><string>短视频下载助手</string>
 <key>CFBundleIdentifier</key><string>com.suyin.sphdownloader</string>
 <key>CFBundleExecutable</key><string>SphDownloader</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
