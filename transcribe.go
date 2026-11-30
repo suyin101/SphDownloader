@@ -77,7 +77,7 @@ func hfPart(repo, path, name string, size int64, sha string) asrPart {
 
 var asrParts = defaultASRParts
 
-// asrBundleDir 完整安装包自带的转文字组件（快速模式）：Mac 在 .app/Contents/Resources/asr-bundle，
+// asrBundleDir 完整安装包自带的转文字组件（快速 + 精准，v1.12.0 起精准也内置，放在 asr-bundle/qwen3/）：Mac 在 .app/Contents/Resources/asr-bundle，
 // Windows 在 exe 旁边的 asr-bundle。自动更新只换程序、不带它，但第一次启动就已经拷进 dataDir/asr 了。
 var asrBundleDir = func() string {
 	exe, err := os.Executable()
@@ -100,7 +100,7 @@ func bundled(p asrPart) string {
 	if dir == "" {
 		return ""
 	}
-	f := filepath.Join(dir, filepath.Base(filepath.FromSlash(p.Name)))
+	f := filepath.Join(dir, filepath.FromSlash(p.Name)) // 和装好后的目录结构一样（qwen3/tokenizer/vocab.json）
 	if st, err := os.Stat(f); err == nil && st.Size() == p.Size {
 		return f
 	}
@@ -171,6 +171,8 @@ type ASRState struct {
 	ReadyFst bool   `json:"readyFast"`
 	SizeAcc  int64  `json:"sizeAccurate"`
 	SizeFst  int64  `json:"sizeFast"`
+	Local    bool   `json:"local"` // 正在从安装包装（不联网）
+	Doing    string `json:"doing"` // 正在装哪个模式的组件
 }
 
 type Transcriber struct {
@@ -193,10 +195,19 @@ func NewTranscriber(dir string, store *Store) *Transcriber {
 		t.ready[m] = t.installed(m)
 	}
 	t.st.Status = "missing"
-	if !t.ready[asrFast] && bundledAll(asrFast) {
+	// 完整安装包自带的组件：启动就在后台装进 dataDir/asr（先快速、再精准），自动更新换掉程序后也还在
+	var auto []string
+	for _, m := range []string{asrFast, asrAccurate} {
+		if !t.ready[m] && bundledAll(m) {
+			auto = append(auto, m)
+		}
+	}
+	if len(auto) > 0 {
 		go func() {
-			if err := t.ensure(asrFast); err != nil {
-				logf("安装包自带的转文字组件没装上：%v", err)
+			for _, m := range auto {
+				if err := t.ensure(m); err != nil {
+					logf("安装包自带的转文字组件没装上：%v", err)
+				}
 			}
 		}()
 	}
@@ -308,7 +319,9 @@ func (t *Transcriber) ensure(mode string) error {
 		logf("第一次用%s转文字，正在下载组件（约 %d MB，只需下载一次）", name, t.totalSize(mode)/1e6)
 	}
 	var done int64
-	t.set(func(s *ASRState) { s.Status, s.Err, s.Progress, s.Total = "downloading", "", 0, t.totalSize(mode) })
+	t.set(func(s *ASRState) {
+		s.Status, s.Err, s.Progress, s.Total, s.Local, s.Doing = "downloading", "", 0, t.totalSize(mode), fromBundle, mode
+	})
 	for _, p := range asrParts(mode) {
 		if err := t.fetchPart(p, done); err != nil {
 			t.set(func(s *ASRState) { s.Status, s.Err = "error", err.Error() })

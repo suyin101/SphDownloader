@@ -212,3 +212,61 @@ func TestASRBundle(t *testing.T) {
 		t.Fatal("选快速就用快速")
 	}
 }
+
+// v1.12.0：完整安装包也带精准模式（asr-bundle/qwen3/…，tokenizer 在子目录），断网启动后两个模式都装好、直接用精准。
+func TestASRBundleAccurate(t *testing.T) {
+	dir := t.TempDir()
+	bundle := filepath.Join(dir, "asr-bundle")
+	os.MkdirAll(filepath.Join(bundle, "qwen3", "tokenizer"), 0o755)
+	makeZip(t, filepath.Join(bundle, asrRuntimeName()), map[string]string{exeName(): "#!/bin/sh\n", "silero_vad.onnx": "vad"})
+	zipData, _ := os.ReadFile(filepath.Join(bundle, asrRuntimeName()))
+	files := map[string]string{
+		"model.int8.onnx": strings.Repeat("m", 1000), "tokens.txt": "tok",
+		"qwen3/decoder.int8.onnx": strings.Repeat("d", 2000), "qwen3/tokenizer/vocab.json": "{}",
+	}
+	for n, c := range files {
+		os.WriteFile(filepath.Join(bundle, filepath.FromSlash(n)), []byte(c), 0o644)
+	}
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		http.Error(w, "no", 404)
+	}))
+	defer srv.Close()
+	part := func(n string) asrPart {
+		c := files[n]
+		return asrPart{Name: n, Size: int64(len(c)), SHA: sha([]byte(c)), URLs: []string{srv.URL + "/" + n}}
+	}
+	oldParts, oldBundle := asrParts, asrBundleDir
+	defer func() { asrParts, asrBundleDir = oldParts, oldBundle }()
+	asrBundleDir = func() string { return bundle }
+	asrParts = func(mode string) []asrPart {
+		rt := asrPart{Name: asrRuntimeName(), Size: int64(len(zipData)), SHA: sha(zipData), URLs: []string{srv.URL + "/rt.zip"}, Zip: true}
+		if mode == asrFast {
+			return []asrPart{rt, part("model.int8.onnx"), part("tokens.txt")}
+		}
+		return []asrPart{rt, part("qwen3/decoder.int8.onnx"), part("qwen3/tokenizer/vocab.json")}
+	}
+	dataDir = dir
+	tr := NewTranscriber(filepath.Join(dir, "asr"), NewStore(t.TempDir()))
+	deadline := time.Now().Add(5 * time.Second)
+	for !(tr.installed(asrFast) && tr.installed(asrAccurate)) && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !tr.installed(asrFast) || !tr.installed(asrAccurate) {
+		t.Fatalf("启动后应该从安装包装好两个模式：快速 %v 精准 %v", tr.installed(asrFast), tr.installed(asrAccurate))
+	}
+	if n := atomic.LoadInt32(&hits); n != 0 {
+		t.Fatalf("从安装包装不该联网，实际请求了 %d 次", n)
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "asr", "qwen3", "tokenizer", "vocab.json")); string(b) != "{}" {
+		t.Fatal("tokenizer 没拷到 qwen3/tokenizer/")
+	}
+	tr.SetMode(asrAccurate)
+	if m := tr.pickMode(); m != asrAccurate {
+		t.Fatalf("精准已内置，应该直接用精准，实际 %s", m)
+	}
+	if st := tr.State(); st.Status != "ready" || !st.ReadyAcc {
+		t.Fatalf("状态应该是已装好：%+v", st)
+	}
+}

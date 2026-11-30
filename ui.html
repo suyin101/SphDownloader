@@ -272,7 +272,7 @@
       <input type="checkbox" id="ccLogs" checked>
     </div>
     <div class="switch">
-      <div>转文字组件 <b id="szAsr"></b><small id="asrNote">识别用的模型。清了以后再转文字要重新安装：快速模式安装包自带的会自动装回，精准模式要重新下载（约 1 GB）</small></div>
+      <div>转文字组件 <b id="szAsr"></b><small id="asrNote">识别用的模型。清了以后再转文字要重新安装：用完整安装包装的会自动装回（不用联网），否则要重新下载（精准约 1 GB）</small></div>
       <input type="checkbox" id="ccAsr">
     </div>
     <div class="dfoot">
@@ -421,7 +421,7 @@ function render() {
   var apct = a.total > 0 ? Math.floor(a.progress / a.total * 100) : 0;
   $('asrBanner').style.display = (a.status === 'downloading' || a.status === 'error') ? '' : 'none';
   $('asrText').innerHTML = a.status === 'downloading'
-    ? '正在下载' + (a.mode === 'fast' ? '快速' : '精准') + '模式的转文字组件… <b>' + apct + '%</b>（' + mb(a.progress) + ' / ' + mb(a.total) + '，只需下载一次）' + (a.mode !== 'fast' && a.readyFast ? '，下好之前先用快速模式转，不用等' : '')
+    ? (a.local ? '正在安装' : '正在下载') + ((a.doing || a.mode) === 'fast' ? '快速' : '精准') + '模式的转文字组件… <b>' + apct + '%</b>（' + mb(a.progress) + ' / ' + mb(a.total) + (a.local ? '，安装包自带，不用联网' : '，只需下载一次') + '）' + ((a.doing || a.mode) !== 'fast' && a.readyFast ? '，装好之前先用快速模式转，不用等' : '')
     : a.status === 'error' ? '转文字组件下载失败：' + esc(a.err) + '。检查网络后，再点一次“转文字”会接着下载。' : '';
   $('asrInfo').textContent = '视频下载完后，把说的话转成同名 .txt 文案（在本机识别，不上传）';
   document.querySelectorAll('input[name=asrMode]').forEach(function (r) { r.checked = r.value === (a.mode || 'accurate'); });
@@ -429,7 +429,7 @@ function render() {
   $('modeInfo').textContent = (a.mode === 'fast'
     ? '快速：1 分钟视频约 2 秒，同音字、人名容易错。'
     : '精准：人名、专有名词更准，1 分钟视频约 10 秒（Windows 可能更慢）。') +
-    (a.status === 'downloading' ? '组件下载中 ' + apct + '%' : (a.mode === 'fast' ? a.readyFast : a.readyAccurate) ? '已安装' : '第一次使用时自动下载（约 ' + mb0(a.mode === 'fast' ? a.sizeFast : a.sizeAccurate) + '）');
+    (a.status === 'downloading' ? (a.local ? '组件安装中 ' : '组件下载中 ') + apct + '%' : (a.mode === 'fast' ? a.readyFast : a.readyAccurate) ? '已安装' : '第一次使用时自动下载（约 ' + mb0(a.mode === 'fast' ? a.sizeFast : a.sizeAccurate) + '）');
 
   var keys = {}; st.items.forEach(function (i) { keys[i.key] = 1; });
   selected.forEach(function (k) { if (!keys[k]) selected.delete(k); });
