@@ -141,7 +141,7 @@ auto mode 下 Claude 不能自己启动软件（会改系统代理/装证书）�
 - 链接默认只解析（状态 seen，用户点下载/转文字）；设置「粘贴链接解析好就直接下载」=LinkAuto；解析中点下载记 wantDl。
 - 清除缓存（cache.go）：只清 debug/、asr/work、asr/*.part，可选删 asr/ 整个组件；设置、证书、history、视频不动；转文字中不让删组件。
 
-## v1.12.0（2026-11-30，已打包，未发版）
+## v1.12.0（2026-11-30 已发版）
 - 完整安装包（*-full.zip）也内置精准模式（Qwen3）：asr-bundle/qwen3/…（tokenizer/ 子目录保留，和装好后的 dataDir/asr 结构一样），包变成 Mac 约 984MB、Windows 约 969MB。
   bundled(p) 改为按 p.Name 的相对路径找（以前取文件名）；NewTranscriber 启动时先快速再精准从安装包后台装（M 系列 Mac 两个一共约 2.4 秒，含 sha256 校验）。
   ASRState 加 local（正在从安装包装，界面显示“正在安装…不用联网”）和 doing（正在装哪个模式）。release.sh 的 addqwen 从 asr-build/cmp/ 拷文件。
