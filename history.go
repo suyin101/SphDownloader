@@ -8,12 +8,13 @@ import (
 
 // 下载记录：已经下载过的视频（按视频 ID）不会再自动下载，重启软件后也记得。
 type histEntry struct {
-	File     string    `json:"file"`
-	LinkKey  string    `json:"linkKey,omitempty"`
-	Title    string    `json:"title"`
-	Nickname string    `json:"nickname"`
-	Cover    string    `json:"cover"`
-	Time     time.Time `json:"time"`
+	File      string    `json:"file"`
+	LinkKey   string    `json:"linkKey,omitempty"`
+	Title     string    `json:"title"`
+	Nickname  string    `json:"nickname"`
+	Cover     string    `json:"cover"`
+	Time      time.Time `json:"time"`
+	topicInfo           // 哪一批、选题资料（library.go）
 }
 
 func (s *Store) loadHistory(path string) {
@@ -65,6 +66,6 @@ func (s *Store) recordLocked(it *Item) {
 	if s.history == nil {
 		s.history = map[string]histEntry{}
 	}
-	s.history[it.ID] = histEntry{File: it.File, LinkKey: it.LinkKey, Title: it.Title, Nickname: it.Nickname, Cover: it.Cover, Time: time.Now()}
+	s.history[it.ID] = histEntry{File: it.File, LinkKey: it.LinkKey, Title: it.Title, Nickname: it.Nickname, Cover: it.Cover, Time: time.Now(), topicInfo: it.topicInfo}
 	s.saveHistoryLocked()
 }

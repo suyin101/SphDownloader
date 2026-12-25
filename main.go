@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	version = "1.12.1"
+	version = "1.13.0"
 	uiPort  = 18889
 )
 
@@ -274,6 +274,7 @@ type apiBody struct {
 	LinkAuto   *bool    `json:"linkAuto"`
 	Logs       bool     `json:"logs"`
 	Asr        bool     `json:"asr"`
+	Tx         bool     `json:"tx"` // 粘贴链接后直接下载并转文字
 }
 
 func uiHandler(store *Store, cfg *config) http.Handler {
@@ -415,6 +416,41 @@ func uiHandler(store *Store, cfg *config) http.Handler {
 		}
 		return map[string]string{"text": txt, "file": file}, nil
 	}))
+	mux.HandleFunc("/mcp", mcpHandler(store))
+	mux.HandleFunc("/api/library", post(func(b apiBody) (any, error) {
+		return map[string]any{"items": store.Library()}, nil
+	}))
+	mux.HandleFunc("/api/retry", post(func(b apiBody) (any, error) {
+		return map[string]int{"n": store.RetryTx(b.Keys)}, nil
+	}))
+	mux.HandleFunc("/api/export", post(func(b apiBody) (any, error) { // 选中的文案合成一个 .txt
+		want := map[string]bool{}
+		for _, k := range b.Keys {
+			want[k] = true
+		}
+		var sel []libItem
+		for _, it := range store.Library() {
+			if want[it.ID] {
+				sel = append(sel, it)
+			}
+		}
+		if len(sel) == 0 {
+			return nil, fmt.Errorf("没有可以导出的文案")
+		}
+		store.mu.Lock()
+		dir := store.Dir
+		store.mu.Unlock()
+		p := uniquePath(filepath.Join(dir, "文案合集_"+time.Now().Format("20060102_1504")+".txt"))
+		text := exportText(sel)
+		if runtime.GOOS == "windows" {
+			text = strings.ReplaceAll(text, "\n", "\r\n")
+		}
+		if err := os.WriteFile(p, append([]byte("\xEF\xBB\xBF"), text...), 0o644); err != nil {
+			return nil, err
+		}
+		revealFile(p)
+		return map[string]any{"file": p, "n": len(sel)}, nil
+	}))
 	mux.HandleFunc("/api/litefix", post(func(b apiBody) (any, error) {
 		return nil, liteSw.Start(func() { save(func(c *config) { c.LiteFix = true }) })
 	}))
@@ -438,6 +474,14 @@ func uiHandler(store *Store, cfg *config) http.Handler {
 		return nil, nil
 	}))
 	mux.HandleFunc("/api/links", post(func(b apiBody) (any, error) {
+		if b.Tx {
+			total, ready := store.AddLinksTx(b.Text)
+			if total == 0 {
+				return nil, fmt.Errorf("没找到链接，把群里的消息整段粘进来就行")
+			}
+			logf("一键下载转文字：认出 %d 条，其中 %d 条已经有文案", total, ready)
+			return map[string]int{"n": total, "ready": ready}, nil
+		}
 		n := store.AddLinks(b.Text)
 		if n == 0 {
 			return nil, fmt.Errorf("没找到新的链接。支持视频号（weixin.qq.com/sph/…）、公众号文章（mp.weixin.qq.com/s/…）、抖音（v.douyin.com/…）、小红书（xhslink.cn/…），整段分享文字直接粘贴就行")

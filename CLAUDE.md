@@ -151,3 +151,13 @@ auto mode 下 Claude 不能自己启动软件（会改系统代理/装证书）�
 - 用户定的新名字。只改显示名（窗口标题、Mac .app 名/菜单、Windows 文件夹和 exe 名、弹窗、ui.html、使用说明、README）。
 - 内部标识都不改：数据目录 SphDownloader、CFBundleIdentifier com.suyin.sphdownloader、GitHub 仓库、发布文件名 SphDownloader-*.zip（updater 认固定文件名）。
 - 老用户自动更新后：Mac 新 .app 放回旧路径（还叫 视频号下载器.app，完全磁盘访问权限不丢），Windows 换原 exe；窗口里显示新名字。
+
+## v1.13.0（2026-12-25 发版，Windows 新功能待实测）批量转文字 + 文案库 + 豆包工作接入
+- 起因：用户每天收到一条带多个抖音链接的选题清单消息，要整段粘贴 → 批量下载 → 批量转文字 → 方便查看，最好自动化。
+- library.go：parseTopics 认编号清单（1. 标题 / 一句话 / 账号点赞 / 链接 / ⚠️存疑），topicInfo（批次、序号、选题、备注）存在 Item 和 history.json 里；
+  AddLinksTx = 一键下载并转文字（/api/links 带 tx:true），下过、转过的不重复做；Library() 按 history.json 找视频旁边的 .txt，文案正文不另存。/api/retry 重试失败、/api/export 合并导出。
+- mcp.go：POST http://127.0.0.1:18889/mcp（Streamable HTTP 最简形式，只回 JSON），两个工具 transcribe_links / get_transcripts。拒绝外部网页 Origin 和非本机 Host；故意不提供删除、改设置。
+  豆包工作的自定义连接器只在电脑版「本地电脑」环境能用，云端定时任务调不到；豆包那边还没真实接过。
+- 界面：首页主按钮「下载并转文字」、批次进度条；「文案库」整页（左列表右阅读，搜标题和正文）。
+- 测试：TestParseTopics / TestLibrary / TestMCP；真实整批 `DY_LIVE=1 BATCH=消息.txt ASR_DIR=组件目录 OUT=目录 go test -count=1 -timeout 580s -run TestBatchLive -v`（44 分钟的长视频精准模式要 9 分钟以上，会超过测试自己的 9 分钟上限）；
+  看文案库界面 `DEMO=1 DEMO_LIB=下载目录副本 go test -run TestUIDemo`。仓库是公开的，群消息原文别放进来。

@@ -47,7 +47,7 @@
   .main > * { flex-shrink:0; }
   .card { background:var(--panel); border-radius:10px; box-shadow:var(--shadow); }
   .linkbox { padding:14px; display:flex; gap:10px; align-items:stretch; }
-  .linkbox textarea { flex:1; resize:none; height:58px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; background:var(--bg); color:var(--text); outline:none; }
+  .linkbox textarea { flex:1; resize:none; height:58px; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; background:var(--bg); color:var(--text); outline:none;  min-height:118px; }
   .linkbox textarea:focus { border-color:var(--brand); }
   .linkbox .side { display:flex; flex-direction:column; gap:6px; justify-content:center; }
   .linkbox .side button { padding:8px 18px; }
@@ -127,6 +127,27 @@
   .txdlg .sub { color:var(--muted); font-size:12px; margin-bottom:12px; }
   .txdlg textarea { flex:1; min-height:320px; resize:none; border:1px solid var(--line); border-radius:8px; padding:12px 14px; font:14px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); outline:none; }
   .txdlg .dfoot { margin-top:12px; }
+  .libpage { position:fixed; inset:0; background:var(--bg); display:none; flex-direction:column; z-index:8; }
+  .libpage.show { display:flex; }
+  .libbody { flex:1; min-height:0; display:grid; grid-template-columns:minmax(260px,340px) minmax(0,1fr); }
+  .liblist { overflow:auto; border-right:1px solid var(--line); background:var(--panel); }
+  .libgroup { display:flex; align-items:center; gap:8px; padding:10px 14px; font-size:12px; color:var(--muted); background:var(--panel); position:sticky; top:0; border-bottom:1px solid var(--line); }
+  .libgroup b { flex:1; min-width:0; color:var(--sub); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .libit { display:grid; grid-template-columns:18px minmax(0,1fr); gap:8px; padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .libit:hover { background:var(--hover); }
+  .libit.on { background:var(--brand-weak); }
+  .libit input { margin:3px 0 0; }
+  .libit .t { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .libit .s { color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .libread { overflow:auto; padding:24px 32px 60px; }
+  .libread .in { max-width:720px; margin:0 auto; -webkit-user-select:text; user-select:text; }
+  .libread h2 { font-size:20px; line-height:1.45; margin:0 0 6px; }
+  .libread .m { color:var(--muted); font-size:12px; margin-bottom:14px; }
+  .libread .acts { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; -webkit-user-select:none; user-select:none; }
+  .libread .note { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:20px; color:var(--sub); white-space:pre-wrap; line-height:1.7; }
+  .libread .txt { font-size:16px; line-height:1.95; white-space:pre-wrap; }
+  .libread mark { background:#ffe58f; color:#1d2129; border-radius:2px; }
+  @media (max-width:640px) { .libbody { grid-template-columns:1fr; grid-template-rows:40% 1fr; } .liblist { border-right:0; border-bottom:1px solid var(--line); } .libread { padding:16px; } }
   .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); background:rgba(29,33,41,.92); color:#fff; padding:8px 16px; border-radius:8px; opacity:0; transition:all .2s; pointer-events:none; z-index:20; max-width:80%; }
   .toast.show { opacity:1; transform:translateX(-50%); }
   @media (max-width:640px) {
@@ -149,6 +170,7 @@
     <label class="toggle" title="开启后才能抓取微信视频号里的视频；关闭会还原网络设置、释放端口">
       <span>嗅探</span><input type="checkbox" id="sniff" onchange="setSniff(this.checked)"><i></i>
     </label>
+    <button onclick="openLib()">文案库</button>
     <button onclick="openDir()">打开下载文件夹</button>
     <button onclick="showSettings()">设置</button>
   </div>
@@ -172,15 +194,22 @@
 
     <div class="card">
       <div class="linkbox">
-        <textarea id="links" placeholder="粘贴链接或整段分享文字，自动识别平台，可以一次贴很多条&#10;视频号 https://weixin.qq.com/sph/AuQGcNgaw　　公众号（无水印原图） https://mp.weixin.qq.com/s/xxxx&#10;抖音、小红书（无水印视频、原图） 例：2.87 复制打开抖音，看看【xxx的作品】… https://v.douyin.com/xxxx/"></textarea>
+        <textarea id="links" placeholder="把飞书群里的选题消息整段粘进来就行，会自动挑出所有链接；也可以贴单条链接或分享文字&#10;视频号 https://weixin.qq.com/sph/AuQGcNgaw　　公众号（无水印原图） https://mp.weixin.qq.com/s/xxxx&#10;抖音、小红书（无水印视频、原图） 例：2.87 复制打开抖音，看看【xxx的作品】… https://v.douyin.com/xxxx/"></textarea>
         <div class="side">
-          <button class="primary" id="addBtn" onclick="addLinks()">解析</button>
+          <button class="primary" id="txBtn" onclick="addLinksTx()" title="挑出里面所有链接，依次下载并转成文字">下载并转文字</button>
+          <button id="addBtn" onclick="addLinks()">只解析</button>
           <button id="pasteBtn" onclick="pasteLinks()">从剪贴板粘贴</button>
         </div>
       </div>
       <div class="hint">视频号链接需要电脑版微信的视频号窗口开着：软件会让微信依次打开每条视频，拿到地址后自动下载。公众号文章（含小绿书）、抖音、小红书直接解析下载无水印的视频和原图，不用开微信（抖音每条约 10 秒）。</div>
     </div>
 
+    <div class="banner upd" id="batchBanner" style="display:none">
+      <span>📝</span><span class="grow" id="batchText"></span>
+      <button id="batchRetry" onclick="retryBatch()">重试失败的</button>
+      <button class="primary" id="batchView" onclick="viewBatch()">查看文案</button>
+      <button onclick="batchHidden=$('batchBanner').dataset.cur;renderBatch()">收起</button>
+    </div>
     <div class="card listcard">
       <div class="bar">
         <div class="tabs" id="tabs"></div>
@@ -246,6 +275,10 @@
       <input type="checkbox" id="optTx" onchange="setOpt({autoTranscribe:this.checked})">
     </div>
     <div class="switch">
+      <div>接入豆包工作（MCP 地址）<small>在豆包电脑版新建自定义连接器时填这个地址，软件要开着才能用</small></div>
+      <button onclick="copyText('http://127.0.0.1:18889/mcp')">复制地址</button>
+    </div>
+    <div class="switch">
       <div>自动更新<small>打开软件时有新版本就自动安装（正在下载视频时不会打断）</small></div>
       <input type="checkbox" id="optUpd" onchange="setOpt({autoUpdate:this.checked})">
     </div>
@@ -292,6 +325,18 @@
       <span><button id="txRedo">重新转文字</button> <button id="txReveal">打开所在文件夹</button> <button class="primary" id="txCopy">复制全部</button> <button onclick="hide('txMask')">关闭</button></span>
     </div>
   </div>
+</div>
+
+<div class="libpage" id="libPage">
+  <div class="top">
+    <button onclick="closeLib()">← 返回</button>
+    <h1>文案库</h1>
+    <div class="search"><input id="libQ" type="search" placeholder="搜标题、作者或文案内容" autocomplete="off"></div>
+    <span class="grow"></span>
+    <button id="libCopy" onclick="libCopySel()" disabled>复制选中</button>
+    <button id="libExp" onclick="libExport()" disabled>导出选中</button>
+  </div>
+  <div class="libbody"><div class="liblist" id="libList"></div><div class="libread" id="libRead"></div></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -415,7 +460,7 @@ function render() {
   $('updInfo').textContent = u.status === 'checking' ? '正在检查更新…' : u.status === 'latest' ? '已是最新版本'
     : u.status === 'available' ? '有新版本 v' + u.latest : u.status === 'error' ? u.err : '　';
   $('dir').textContent = st.dir; $('dir').title = st.dir;
-  renderLite(st);
+  renderLite(st); renderBatch();
   $('optAuto').checked = st.auto; $('optLink').checked = !!st.linkAuto; $('optCover').checked = st.cover; $('optTx').checked = st.autoTranscribe;
   var a = st.asr || {};
   var apct = a.total > 0 ? Math.floor(a.progress / a.total * 100) : 0;
@@ -552,9 +597,10 @@ $('txCopy').onclick = function () { copyText($('txText').value); };
 function copyText(t) {
   var done = function () { toast('已复制，可以直接粘贴'); };
   var old = function () {
-    var ta = $('txText'); ta.focus(); ta.select();
+    var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px';
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy') ? done() : toast('复制失败，请手动全选后复制'); } catch (e) { toast('复制失败，请手动全选后复制'); }
-    ta.setSelectionRange(0, 0);
+    ta.remove();
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
 }
@@ -575,6 +621,15 @@ function pasteLinks() {
     var box = $('links'); box.value = (box.value.trim() ? box.value.trim() + '\n' : '') + t.trim(); box.focus();
   }).catch(function () { toast('读取剪贴板失败，请点输入框后按 ⌘V / Ctrl+V'); });
 }
+function addLinksTx() {
+  var text = $('links').value.trim();
+  if (!text) { toast('先把群消息或链接粘贴进来'); $('links').focus(); return; }
+  $('txBtn').disabled = true;
+  api('links', { text: text, tx: true }).then(function (r) {
+    $('links').value = ''; batchHidden = ''; filter = 'all';
+    toast('认出 ' + r.n + ' 条链接' + (r.ready === r.n ? '，都已经有文案了' : (r.ready ? '，' + r.ready + ' 条已有文案，其余' : '，') + '正在依次下载并转文字'));
+  }).catch(fail).finally(function () { $('txBtn').disabled = false; });
+}
 function addLinks() {
   var text = $('links').value.trim();
   if (!text) { toast('先粘贴链接或分享文字'); $('links').focus(); return; }
@@ -587,7 +642,7 @@ function addLinks() {
     filter = 'all';
   }).catch(fail).finally(function () { $('addBtn').disabled = false; });
 }
-$('links').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addLinks(); });
+$('links').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) addLinksTx(); });
 
 function openPlayer(it) {
   playingKey = it.key;
@@ -658,6 +713,116 @@ function setOpt(o) { api('settings', o).catch(fail); }
 function quitApp() {
   api('quit', {}).catch(function () {});
   document.body.innerHTML = '<div class="empty" style="padding-top:30vh"><b>已退出</b>网络设置已恢复，可以关掉这个窗口了。</div>';
+}
+
+// ---- 文案库 ----
+var lib = [], libSel = new Set(), libCur = '', libSig = '';
+function libOpen() { return $('libPage').classList.contains('show'); }
+function openLib(id) { libCur = id || libCur; show('libPage'); loadLib(); }
+function closeLib() { hide('libPage'); }
+function loadLib() {
+  fetch('/api/library', { method: 'POST', headers: { 'X-Sphdl': '1', 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function (r) { return r.json(); }).then(function (r) {
+      lib = r.items || [];
+      var ids = {}; lib.forEach(function (i) { ids[i.id] = 1; });
+      libSel.forEach(function (k) { if (!ids[k]) libSel.delete(k); });
+      renderLib(); renderRead();
+    }).catch(fail);
+}
+function libWords() { return $('libQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+function libVisible() {
+  var w = libWords();
+  return lib.filter(function (i) {
+    var all = [i.topic, i.title, i.nickname, i.note, i.batch, i.text].join(' ').toLowerCase();
+    return w.every(function (x) { return all.indexOf(x) >= 0; });
+  });
+}
+function libName(i) { return i.topic || i.title || '(无标题)'; }
+function renderLib() {
+  var v = libVisible(), last = null, h = '';
+  if (!v.some(function (i) { return i.id === libCur; })) libCur = v.length ? v[0].id : '';
+  v.forEach(function (i) {
+    if (i.batch !== last) {
+      last = i.batch;
+      var g = v.filter(function (x) { return x.batch === last; });
+      h += '<div class="libgroup"><input type="checkbox" data-batch="' + esc(last) + '"' + (g.every(function (x) { return libSel.has(x.id); }) ? ' checked' : '') + '><b title="' + esc(last) + '">' + esc(last) + '</b><span>' + g.length + ' 条</span></div>';
+    }
+    h += '<div class="libit' + (i.id === libCur ? ' on' : '') + '" data-id="' + esc(i.id) + '"><input type="checkbox" data-pick="' + esc(i.id) + '"' + (libSel.has(i.id) ? ' checked' : '') + '>' +
+      '<div><div class="t">' + (i.order ? i.order + '. ' : '') + esc(libName(i)) + '</div><div class="s">' + esc([i.nickname, i.text.replace(/\s/g, '').length + ' 字'].filter(Boolean).join(' · ')) + '</div></div></div>';
+  });
+  $('libList').innerHTML = h || '<div class="empty">' + (lib.length ? '没有搜到' : '<b>还没有文案</b>回到首页粘贴链接，点「下载并转文字」') + '</div>';
+  var n = libSel.size;
+  $('libCopy').disabled = $('libExp').disabled = !n;
+  $('libCopy').textContent = n ? '复制选中 (' + n + ')' : '复制选中';
+  $('libExp').textContent = n ? '导出选中 (' + n + ')' : '导出选中';
+}
+function hl(s) {
+  var w = libWords().map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+  if (!w.length) return esc(s);
+  return String(s).split(new RegExp('(' + w.join('|') + ')', 'ig')).map(function (p, i) { return i % 2 ? '<mark>' + esc(p) + '</mark>' : esc(p); }).join('');
+}
+function renderRead() {
+  var i = lib.find(function (x) { return x.id === libCur; });
+  if (!i) { $('libRead').innerHTML = ''; return; }
+  $('libRead').innerHTML = '<div class="in"><h2>' + hl(libName(i)) + '</h2><div class="m">' + esc(i.head) + '</div>' +
+    '<div class="acts"><button class="primary" data-do="copy">复制文案</button>' + (i.link ? '<button data-do="link">复制原视频链接</button>' : '') + '<button data-do="reveal">打开所在文件夹</button></div>' +
+    (i.note ? '<div class="note">' + hl(i.note) + '</div>' : '') + '<div class="txt">' + hl(i.text) + '</div></div>';
+}
+$('libQ').addEventListener('input', function () { var c = libCur; renderLib(); renderRead(); if (c !== libCur) $('libRead').scrollTop = 0; });
+$('libList').addEventListener('click', function (e) {
+  if (e.target.tagName === 'INPUT') return;
+  var d = e.target.closest('[data-id]'); if (!d) return;
+  libCur = d.dataset.id;
+  document.querySelectorAll('.libit').forEach(function (x) { x.classList.toggle('on', x.dataset.id === libCur); });
+  renderRead(); $('libRead').scrollTop = 0;
+});
+$('libList').addEventListener('change', function (e) {
+  var p = e.target.dataset.pick, b = e.target.dataset.batch, on = e.target.checked;
+  if (p) on ? libSel.add(p) : libSel.delete(p);
+  else libVisible().forEach(function (i) { if (i.batch === b) on ? libSel.add(i.id) : libSel.delete(i.id); });
+  renderLib();
+});
+$('libRead').addEventListener('click', function (e) {
+  var d = e.target.dataset.do, i = lib.find(function (x) { return x.id === libCur; }); if (!d || !i) return;
+  if (d === 'copy') copyText(i.text);
+  if (d === 'link') copyText(i.link);
+  if (d === 'reveal') api('open', { file: i.file }).catch(fail);
+});
+function libPicked() { return lib.filter(function (i) { return libSel.has(i.id); }); }
+function libCopySel() {
+  copyText(libPicked().map(function (i, n) { return (n + 1) + '. ' + libName(i) + '\n' + (i.link ? i.link + '\n' : '') + '\n' + i.text; }).join('\n\n————————————\n\n'));
+}
+function libExport() {
+  api('export', { keys: Array.from(libSel) }).then(function (r) { toast('已导出 ' + r.n + ' 条，合成一个文件'); }).catch(fail);
+}
+// 首页：最近这一批转到哪了
+var batchHidden = '';
+function renderBatch() {
+  var its = state.items.filter(function (i) { return i.batch; });
+  if (!its.length) { $('batchBanner').style.display = 'none'; return; }
+  var newest = its.reduce(function (a, b) { return a.opened > b.opened ? a : b; }).batch;
+  its = its.filter(function (i) { return i.batch === newest; });
+  var ok = its.filter(function (i) { return i.tx === 'done'; }).length;
+  var bad = its.filter(function (i) { return i.status === 'error' || i.tx === 'error'; }).length;
+  $('batchBanner').style.display = batchHidden === newest ? 'none' : '';
+  $('batchBanner').dataset.cur = newest;
+  $('batchText').innerHTML = '<b>' + esc(newest) + '</b>：共 ' + its.length + ' 条，已转好 ' + ok + ' 条' + (bad ? '，失败 ' + bad + ' 条' : '') + (ok + bad < its.length ? '，正在处理…' : '');
+  $('batchRetry').style.display = bad ? '' : 'none';
+  $('batchView').disabled = !ok;
+  var sig = newest + ok;
+  if (libOpen() && sig !== libSig) loadLib();
+  libSig = sig;
+}
+function retryBatch() {
+  var b = $('batchBanner').dataset.cur;
+  var its = state.items.filter(function (i) { return i.batch === b && (i.status === 'error' || i.tx === 'error'); });
+  api('retry', { keys: its.map(function (i) { return i.key; }) }).then(function (r) { toast('正在重试 ' + r.n + ' 条'); }).catch(fail);
+}
+function viewBatch() {
+  var b = $('batchBanner').dataset.cur;
+  $('libQ').value = ''; closeLib(); show('libPage');
+  libCur = (state.items.filter(function (i) { return i.batch === b && i.tx === 'done'; }).sort(function (x, y) { return x.order - y.order; })[0] || {}).id || libCur;
+  loadLib();
 }
 
 var busy = false, again = false;

@@ -112,6 +112,7 @@ type Item struct {
 	TxFile    string    `json:"txFile,omitempty"` // 文案 .txt
 	TxErr     string    `json:"txErr,omitempty"`
 	TxPct     int       `json:"txPct,omitempty"` // 转文字进度 0~100
+	topicInfo           // 哪一批、选题资料（library.go）
 	fileKey   string
 	wantTx    bool     // 下载完就转文字（勾选“转文字”时还没下载的）
 	wantDl    bool     // 链接还在解析时就点了下载：解析好直接下
@@ -496,6 +497,16 @@ func (s *Store) addWebLocked(text string, base time.Time) int {
 			if file := s.downloadedLocked(it.ID); file != "" { // 笔记以前下载过（换了个分享链接）
 				it.Status, it.File = "done", file
 				logf("这条之前下载过，不再重复下载：%s", label(it))
+				if h, ok := s.history[it.ID]; ok && it.Batch != "" {
+					h.topicInfo = it.topicInfo
+					s.history[it.ID] = h
+					s.saveHistoryLocked()
+				}
+				s.syncTxLocked(it)
+				if it.wantTx && it.Tx != "done" {
+					s.queueTxLocked(it, false)
+				}
+				it.wantTx, it.wantDl = false, false
 				s.mu.Unlock()
 				continue
 			}

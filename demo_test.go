@@ -70,6 +70,13 @@ func TestUIDemo(t *testing.T) {
 			liteSw.st.Status = st
 		}
 	}
+	if d := os.Getenv("DEMO_LIB"); d != "" { // 用一个真实的下载目录看文案库
+		s.items = map[string]*Item{}
+		s.currentKey = ""
+		s.Dir = d
+		s.loadHistory(filepath.Join(d, "history.json"))
+		s.tx.st.Status = "ready"
+	}
 	cfg := config{}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/cover.jpg", func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, os.Getenv("COVER")) })
